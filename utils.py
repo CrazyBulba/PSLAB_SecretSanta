@@ -83,9 +83,10 @@ def build_game_info(code: str, game: dict, user_id: int) -> str:
         rec = parts.get(rec_id, {})
         rec_name = rec.get("name", "?")
         rec_un = f" @{rec['username']}" if rec.get("username") else ""
-        lines.append(f"🎁 Подопечный: {html.escape(rec_name)}{html.escape(rec_un)}")
+        full_name = f"{rec_name}{rec_un}"
+        lines.append(f"🎁 Подопечный: {_spoiler(full_name)}")
         wish = rec.get("wishlist", "").strip()
-        lines.append(f"💬 Подопечный желает: {html.escape(_val(wish))}")
+        lines.append(f"💬 Подопечный желает: {_spoiler(_val(wish))}")
     else:
         lines.append("🎁 Подопечный: -")
 
