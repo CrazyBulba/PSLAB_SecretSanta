@@ -4,6 +4,7 @@
 
 import random
 import re
+import html
 from typing import Dict, Optional, Set, Tuple
 
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
@@ -50,6 +51,13 @@ def _val(v: str) -> str:
     return v.strip() if v and v.strip() else "-"
 
 
+def _spoiler(text: str) -> str:
+    """Обёртывает текст в спойлер Telegram (HTML)."""
+    if not text or text == "-":
+        return html.escape(text or "-")
+    return f"<tg-spoiler>{html.escape(text)}</tg-spoiler>"
+
+
 def build_game_info(code: str, game: dict, user_id: int) -> str:
     parts = game["participants"]
     is_org = game.get("organizer") == user_id
@@ -58,15 +66,15 @@ def build_game_info(code: str, game: dict, user_id: int) -> str:
     lines = []
 
     intro = game.get("intro", "").strip()
-    lines.append(f"📝 {intro or '-'}")
+    lines.append(f"📝 {html.escape(intro or '-')}")
     lines.append("")
     lines.append("────────────────────")
     lines.append("")
 
     amount = game.get("gift_amount") or extract_amount(intro)
-    lines.append(f"💰 Сумма на подарок: {_val(amount)}")
+    lines.append(f"💰 Сумма на подарок: {html.escape(_val(amount))}")
 
-    lines.append(f"🆔 ID: {code}")
+    lines.append(f"🆔 ID: {html.escape(code)}")
     lines.append("")
 
     assignments = game.get("assignments", {})
@@ -75,14 +83,14 @@ def build_game_info(code: str, game: dict, user_id: int) -> str:
         rec = parts.get(rec_id, {})
         rec_name = rec.get("name", "?")
         rec_un = f" @{rec['username']}" if rec.get("username") else ""
-        lines.append(f"🎁 Подопечный: {rec_name}{rec_un}")
+        lines.append(f"🎁 Подопечный: {html.escape(rec_name)}{html.escape(rec_un)}")
         wish = rec.get("wishlist", "").strip()
-        lines.append(f"💬 Подопечный желает: {_val(wish)}")
+        lines.append(f"💬 Подопечный желает: {html.escape(_val(wish))}")
     else:
         lines.append("🎁 Подопечный: -")
 
     my_wish = my_info.get("wishlist", "").strip()
-    lines.append(f"✨ Мое желание: {_val(my_wish)}")
+    lines.append(f"✨ Мое желание: {_spoiler(_val(my_wish))}")
     lines.append(f"👥 Участников: {len(parts)}")
 
     if is_org:
