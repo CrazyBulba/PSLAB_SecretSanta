@@ -19,6 +19,7 @@ from handlers import (
     cmd_myresult,
     cmd_archive,
     cmd_info,
+    cmd_broadcast,
     callback,
     private_message,
     setup,
@@ -46,6 +47,7 @@ def main():
         CommandHandler("myresult", cmd_myresult),
         CommandHandler("archive", cmd_archive),
         CommandHandler("info", cmd_info),
+        CommandHandler("broadcast", cmd_broadcast),
         CallbackQueryHandler(callback),
         MessageHandler(filters.ChatType.PRIVATE & ~filters.COMMAND, private_message),
     ]
